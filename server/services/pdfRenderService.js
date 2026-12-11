@@ -7,12 +7,15 @@ export const generatePdfBuffer = async (profileData, options) => {
     const htmlContent = renderResumeHtml(profileData, options);
 
     browser = await puppeteer.launch({
-      headless: 'new',
-      args: ['--no-sandbox', '--disable-setuid-sandbox'],
+      headless: true,
+      timeout: 30000,
     });
 
     const page = await browser.newPage();
-    await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
+    await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on('request', (request) => request.abort());
+    await page.setContent(htmlContent, { waitUntil: 'load', timeout: 15000 });
 
     // Render A4 print format
     const pdfBuffer = await page.pdf({
@@ -26,9 +29,9 @@ export const generatePdfBuffer = async (profileData, options) => {
       },
     });
 
-    return pdfBuffer;
+    return Buffer.from(pdfBuffer);
   } catch (error) {
-    console.error('[Puppeteer PDF Render Error]:', error);
+    console.error('[Puppeteer PDF Render Error]');
     throw new Error('Failed to render resume PDF document.');
   } finally {
     if (browser) {

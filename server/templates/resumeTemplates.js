@@ -1,3 +1,8 @@
+const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const safeColor = (value) => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
+  ? value : '#0f172a';
+
 /**
  * Renders an ATS-Friendly HTML document string based on template configuration.
  */
@@ -5,10 +10,12 @@ export const renderResumeHtml = (profile, options = {}) => {
   const {
     template = 'modern',
     targetRole = 'Software Engineer',
-    primaryColor = '#0f172a',
+    primaryColor: requestedColor = '#0f172a',
     selectedProjectIds = [],
   } = options;
 
+  const primaryColor = safeColor(requestedColor);
+  if (!Array.isArray(selectedProjectIds)) throw new TypeError('selectedProjectIds must be an array');
   // Filter projects if specific IDs were selected for tailoring
   const projectsToRender = selectedProjectIds.length > 0
     ? (profile.projects || []).filter((p) => selectedProjectIds.includes(p.id))
@@ -21,7 +28,8 @@ export const renderResumeHtml = (profile, options = {}) => {
     <html lang="en">
     <head>
       <meta charset="UTF-8">
-      <title>${personal.fullName || 'Resume'} - ${targetRole}</title>
+      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+      <title>${escapeHtml(personal.fullName || 'Resume')} - ${escapeHtml(targetRole)}</title>
       <style>
         @page {
           size: A4;
@@ -120,14 +128,14 @@ export const renderResumeHtml = (profile, options = {}) => {
     <body>
       <!-- Header Section -->
       <div class="header">
-        <div class="name">${personal.fullName || 'Your Name'}</div>
-        <div class="title">${targetRole}</div>
+        <div class="name">${escapeHtml(personal.fullName || 'Your Name')}</div>
+        <div class="title">${escapeHtml(targetRole)}</div>
         <div class="contact-bar">
-          ${personal.email ? `<span>✉ ${personal.email}</span>` : ''}
-          ${personal.phone ? `<span>📱 ${personal.phone}</span>` : ''}
-          ${personal.location ? `<span>📍 ${personal.location}</span>` : ''}
-          ${personal.github ? `<span>🔗 github.com/${personal.github}</span>` : ''}
-          ${personal.linkedin ? `<span>🔗 ${personal.linkedin}</span>` : ''}
+          ${personal.email ? `<span>✉ ${escapeHtml(personal.email)}</span>` : ''}
+          ${personal.phone ? `<span>📱 ${escapeHtml(personal.phone)}</span>` : ''}
+          ${personal.location ? `<span>📍 ${escapeHtml(personal.location)}</span>` : ''}
+          ${personal.github ? `<span>🔗 github.com/${escapeHtml(personal.github)}</span>` : ''}
+          ${personal.linkedin ? `<span>🔗 ${escapeHtml(personal.linkedin)}</span>` : ''}
         </div>
       </div>
 
@@ -135,7 +143,7 @@ export const renderResumeHtml = (profile, options = {}) => {
       ${personal.summary ? `
         <div class="section">
           <div class="section-title">Professional Summary</div>
-          <p style="font-size: 9.5pt; color: #334155;">${personal.summary}</p>
+          <p style="font-size: 9.5pt; color: #334155;">${escapeHtml(personal.summary)}</p>
         </div>
       ` : ''}
 
@@ -146,11 +154,11 @@ export const renderResumeHtml = (profile, options = {}) => {
           ${profile.experiences.map((exp) => `
             <div style="margin-bottom: 10px;">
               <div class="item-header">
-                <span>${exp.role} — <strong>${exp.company}</strong></span>
-                <span style="font-size: 8.5pt; color: #64748b;">${exp.startDate} - ${exp.isCurrent ? 'Present' : exp.endDate}</span>
+                <span>${escapeHtml(exp.role)} — <strong>${escapeHtml(exp.company)}</strong></span>
+                <span style="font-size: 8.5pt; color: #64748b;">${escapeHtml(exp.startDate)} - ${escapeHtml(exp.isCurrent ? 'Present' : exp.endDate)}</span>
               </div>
               <ul class="highlights">
-                ${Array.isArray(exp.highlights) ? exp.highlights.map((h) => `<li>${h}</li>`).join('') : ''}
+                ${Array.isArray(exp.highlights) ? exp.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('') : ''}
               </ul>
             </div>
           `).join('')}
@@ -164,13 +172,13 @@ export const renderResumeHtml = (profile, options = {}) => {
           ${projectsToRender.map((proj) => `
             <div style="margin-bottom: 8px;">
               <div class="item-header">
-                <span>${proj.title}</span>
-                <span style="font-size: 8.5pt; color: #64748b;">${proj.stars ? `★ ${proj.stars}` : ''}</span>
+                <span>${escapeHtml(proj.title)}</span>
+                <span style="font-size: 8.5pt; color: #64748b;">${proj.stars ? `★ ${escapeHtml(proj.stars)}` : ''}</span>
               </div>
-              <p style="font-size: 9pt; color: #475569; margin: 2px 0;">${proj.description}</p>
+              <p style="font-size: 9pt; color: #475569; margin: 2px 0;">${escapeHtml(proj.description)}</p>
               ${Array.isArray(proj.technologies) ? `
                 <div class="skills-grid" style="margin-top: 4px;">
-                  ${proj.technologies.map((t) => `<span class="skill-tag">${t}</span>`).join('')}
+                  ${proj.technologies.map((t) => `<span class="skill-tag">${escapeHtml(t)}</span>`).join('')}
                 </div>
               ` : ''}
             </div>
@@ -183,7 +191,7 @@ export const renderResumeHtml = (profile, options = {}) => {
         <div class="section">
           <div class="section-title">Skills & Technologies</div>
           <div class="skills-grid">
-            ${profile.skills.map((s) => `<span class="skill-tag">${typeof s === 'string' ? s : s.name}</span>`).join('')}
+            ${profile.skills.map((s) => `<span class="skill-tag">${escapeHtml(typeof s === 'string' ? s : s.name)}</span>`).join('')}
           </div>
         </div>
       ` : ''}

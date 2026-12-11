@@ -12,7 +12,7 @@ const PORT = process.env.PORT || 5000;
 // Test DB Connection on Startup
 pool.query('SELECT NOW()')
   .then(() => console.log('✅ PostgreSQL Connection Pool Initialized'))
-  .catch((err) => console.error('⚠️ PostgreSQL Connection Failed:', err.message));
+  .catch((err) => console.error('⚠️ PostgreSQL Connection Failed'));
 
 app.listen(PORT, () => {
   console.log(`🚀 Backend server listening on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);

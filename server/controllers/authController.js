@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { getJwtSecret } from '../config/env.js';
@@ -25,8 +26,12 @@ export const register = async (req, res, next) => {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
+    // Recheck after the asynchronous password hash to avoid concurrent duplicate registration.
+    if (usersDb.some((u) => u.email === email.toLowerCase())) {
+      return res.status(409).json({ success: false, message: 'Account with this email already exists' });
+    }
     const newUser = {
-      id: `usr_${Date.now()}`,
+      id: randomUUID(),
       fullName,
       email: email.toLowerCase(),
       passwordHash,

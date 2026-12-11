@@ -25,6 +25,9 @@ export const uploadSingleFile = multer({
   storage,
   fileFilter,
   limits: {
+    files: 1,
+    fields: 10,
+    parts: 11,
     fileSize: 5 * 1024 * 1024, // 5MB limit
   },
 }).single('file');
