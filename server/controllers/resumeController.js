@@ -17,9 +17,11 @@ export const exportResumePdf = async (req, res, next) => {
       primaryColor,
     });
 
+    const filename = String(profile.personalInfo?.fullName || 'Resume')
+      .replace(/[^a-zA-Z0-9 _-]/g, '_').slice(0, 80) || 'Resume';
     res.set({
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="${profile.personalInfo?.fullName || 'Resume'}_Tailored.pdf"`,
+      'Content-Disposition': `attachment; filename="${filename}_Tailored.pdf"`,
       'Content-Length': pdfBuffer.length,
     });
 

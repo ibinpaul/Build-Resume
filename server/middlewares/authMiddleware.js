@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../config/env.js';
 
 export const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
@@ -8,8 +9,15 @@ export const authenticateToken = (req, res, next) => {
     return res.status(401).json({ success: false, message: 'Access token missing' });
   }
 
+  let secret;
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret_for_dev');
+    secret = getJwtSecret();
+  } catch (err) {
+    return next(err);
+  }
+
+  try {
+    const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] });
     req.user = decoded; // { userId, email }
     next();
   } catch (err) {

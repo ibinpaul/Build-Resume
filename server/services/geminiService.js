@@ -1,9 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-
-// Initialize the Google Gen AI client with environment variable
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY || 'fallback_key',
-});
+import { getGeminiApiKey } from '../config/env.js';
 
 // Primary model for fast, high-quality text structuring and reasoning
 const MODEL_NAME = 'gemini-2.5-flash';
@@ -26,7 +22,10 @@ export const enhanceBulletPoint = async (rawText, targetRole = 'Software Enginee
        { "enhancedBullet": "string", "keyFocus": "string" }
   `;
 
+  // Validate configuration before attempting any external request.
+  const apiKey = getGeminiApiKey();
   try {
+    const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
       model: MODEL_NAME,
       contents: prompt,
@@ -37,8 +36,8 @@ export const enhanceBulletPoint = async (rawText, targetRole = 'Software Enginee
     });
 
     return JSON.parse(response.text);
-  } catch (error) {
-    console.error('[Gemini AI Error - Bullet Enhancement]:', error);
+  } catch {
+    console.error('[Gemini AI Error - Bullet Enhancement]:');
     throw new Error('Failed to enhance bullet point with Gemini AI.');
   }
 };
@@ -64,7 +63,10 @@ export const generateTargetedSummary = async (masterProfile, targetRole) => {
     }
   `;
 
+  // Validate configuration before attempting any external request.
+  const apiKey = getGeminiApiKey();
   try {
+    const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
       model: MODEL_NAME,
       contents: prompt,
@@ -75,8 +77,8 @@ export const generateTargetedSummary = async (masterProfile, targetRole) => {
     });
 
     return JSON.parse(response.text);
-  } catch (error) {
-    console.error('[Gemini AI Error - Summary Generation]:', error);
+  } catch {
+    console.error('[Gemini AI Error - Summary Generation]:');
     throw new Error('Failed to generate summary with Gemini AI.');
   }
 };
@@ -105,7 +107,10 @@ export const tailorProfileForRole = async (masterProfile, targetJobDescription) 
     }
   `;
 
+  // Validate configuration before attempting any external request.
+  const apiKey = getGeminiApiKey();
   try {
+    const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
       model: MODEL_NAME,
       contents: prompt,
@@ -116,8 +121,8 @@ export const tailorProfileForRole = async (masterProfile, targetJobDescription) 
     });
 
     return JSON.parse(response.text);
-  } catch (error) {
-    console.error('[Gemini AI Error - Role Tailoring]:', error);
+  } catch {
+    console.error('[Gemini AI Error - Role Tailoring]:');
     throw new Error('Failed to analyze and tailor profile with Gemini AI.');
   }
 };
