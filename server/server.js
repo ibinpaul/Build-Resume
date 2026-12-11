@@ -1,8 +1,11 @@
-import dotenv from 'dotenv';
-dotenv.config();
+import 'dotenv/config';
+import { getJwtSecret } from './config/env.js';
 
 import app from './app.js';
 import pool from './config/db.js';
+
+// Refuse to start if authentication would be insecure.
+getJwtSecret();
 
 const PORT = process.env.PORT || 5000;
 
