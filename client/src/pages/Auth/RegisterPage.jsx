@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Card } from '../../components/ui/Card';
+import { AuthLayout } from '../../components/layout/AuthLayout';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
+import api from '../../services/api';
 
 export const RegisterPage = () => {
   const navigate = useNavigate();
@@ -21,20 +22,8 @@ export const RegisterPage = () => {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://localhost:5000/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Registration failed');
-      }
-
-      // Registration successful! Redirect to login page
-      navigate('/login');
+      await api.post('/auth/register', formData);
+      navigate('/login', { state: { registered: true } });
     } catch (err) {
       setServerError(err.message);
     } finally {
@@ -43,20 +32,10 @@ export const RegisterPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-50 dark:bg-zinc-950 p-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="w-12 h-12 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 mx-auto flex items-center justify-center text-xl font-bold mb-3 shadow-lg">
-            B
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Create an Account</h1>
-          <p className="text-sm text-zinc-500 mt-1">Start building your master resume profile</p>
-        </div>
-
-        <Card className="shadow-lg border-zinc-200/80 dark:border-zinc-800 p-6">
-          {serverError && (
-            <div className="mb-4 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-600 dark:text-red-400">
-              {serverError}
+    <AuthLayout title="Create an Account" description="Set up your resume workspace.">
+      {serverError && (
+            <div role="alert" className="form-error">
+          {serverError}
             </div>
           )}
 
@@ -66,6 +45,7 @@ export const RegisterPage = () => {
               id="fullName"
               label="Full Name"
               type="text"
+              autoComplete="name"
               placeholder="Alex Johnson"
               value={formData.fullName}
               onChange={handleChange}
@@ -76,6 +56,7 @@ export const RegisterPage = () => {
               id="email"
               label="Email Address"
               type="email"
+              autoComplete="email"
               placeholder="alex@example.com"
               value={formData.email}
               onChange={handleChange}
@@ -86,6 +67,9 @@ export const RegisterPage = () => {
               id="password"
               label="Password"
               type="password"
+              autoComplete="new-password"
+              minLength={8}
+              helperText="Use at least 8 characters."
               placeholder="••••••••"
               value={formData.password}
               onChange={handleChange}
@@ -103,8 +87,6 @@ export const RegisterPage = () => {
               Sign In
             </Link>
           </div>
-        </Card>
-      </div>
-    </div>
+    </AuthLayout>
   );
 };

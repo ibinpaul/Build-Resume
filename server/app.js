@@ -3,6 +3,11 @@ import cors from 'cors';
 import { rateLimit } from 'express-rate-limit';
 import 'dotenv/config';
 import authRoutes from './routes/authRoutes.js';
+import profileRoutes from './routes/profileRoutes.js';
+import githubRoutes from './routes/githubRoutes.js';
+import parserRoutes from './routes/parserRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
+import resumeRoutes from './routes/resumeRoutes.js';
 import { errorHandler } from './middlewares/errorMiddleware.js';
 
 const app = express();
@@ -23,6 +28,11 @@ app.use(['/api/auth/login', '/api/auth/register'], authLimiter);
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/profile', profileRoutes);
+app.use('/api/github', githubRoutes);
+app.use('/api/parser', parserRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/resume', resumeRoutes);
 
 // Global Error Handler
 app.use(errorHandler);

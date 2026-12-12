@@ -85,7 +85,7 @@ export const parseResumePdf = async (fileBuffer) => {
     ];
     
     const extractedSkills = commonSkills.filter((skill) =>
-      new RegExp(`\\b${skill}\\b`, 'i').test(rawText)
+      new RegExp(`(?<![a-z0-9])${RegExp.escape(skill)}(?![a-z0-9])`, 'i').test(rawText)
     );
 
     return {
