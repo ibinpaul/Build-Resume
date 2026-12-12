@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
+import { Download } from 'lucide-react';
 import html2pdf from 'html2pdf.js';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
@@ -7,11 +8,12 @@ import { useAuth } from '../../contexts/AuthContext';
 
 export const ResumeBuilderPage = () => {
   const { user } = useAuth();
+  const profileKey = `master_profile:${user.id || user.email}`;
   const resumeRef = useRef(null);
 
   const [profile, setProfile] = useState(() => {
     try {
-      const saved = localStorage.getItem('master_profile');
+      const saved = localStorage.getItem(profileKey);
       if (saved) return JSON.parse(saved);
     } catch (e) {
       console.error('Error reading profile:', e);
@@ -19,13 +21,13 @@ export const ResumeBuilderPage = () => {
     return {
       fullName: user?.fullName || 'Your Name',
       email: user?.email || 'email@example.com',
-      phone: '+1 (555) 019-2834',
+      phone: '',
       githubUsername: user?.githubUsername || '',
-      summary: 'Passionate developer building modern web applications and scalable solutions.',
+      summary: '',
       targetRole: 'Full Stack Software Engineer',
       experiences: [],
       projects: [],
-      skills: ['JavaScript', 'React', 'Node.js', 'Tailwind'],
+      skills: [],
       achievements: [],
       avatarUrl: '',
     };
@@ -34,29 +36,15 @@ export const ResumeBuilderPage = () => {
   const [targetRole, setTargetRole] = useState(profile?.targetRole || 'Full Stack Software Engineer');
   const [selectedTemplate, setSelectedTemplate] = useState('modern');
   const [primaryColor, setPrimaryColor] = useState('#0f172a');
+  const [mobileView, setMobileView] = useState('edit');
   const [isExporting, setIsExporting] = useState(false);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('master_profile');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        setProfile(parsed);
-        if (parsed.targetRole) {
-          setTargetRole(parsed.targetRole);
-        }
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
 
   const handleRoleChange = (e) => {
     const val = e.target.value;
     setTargetRole(val);
     const updatedProfile = { ...profile, targetRole: val };
     setProfile(updatedProfile);
-    localStorage.setItem('master_profile', JSON.stringify(updatedProfile));
+    localStorage.setItem(profileKey, JSON.stringify(updatedProfile));
   };
 
   const handleExportPdf = async () => {
@@ -733,89 +721,49 @@ export const ResumeBuilderPage = () => {
   ];
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex flex-col lg:flex-row bg-zinc-950 text-zinc-100">
-      {/* Left Glass Control Panel */}
-      <div className="w-full lg:w-96 border-r border-zinc-800 bg-zinc-900/60 backdrop-blur-xl p-6 space-y-6 shrink-0 h-[calc(100vh-4rem)] overflow-y-auto shadow-2xl">
-        <div>
-          <h2 className="text-lg font-extrabold text-white tracking-tight flex items-center gap-2">
-            <span>✨</span> Tailor & Export Resume
-          </h2>
-          <p className="text-xs text-zinc-400 mt-1">
-            Select from 7 distinct visual templates.
-          </p>
+    <section className="builder-workspace" data-mobile-view={mobileView}>
+      <header className="builder-heading">
+        <h1>Resume builder</h1>
+        <div className="builder-switch" role="group" aria-label="Builder view">
+          <button type="button" aria-pressed={mobileView === 'edit'} onClick={() => setMobileView('edit')}>Edit</button>
+          <button type="button" aria-pressed={mobileView === 'preview'} onClick={() => setMobileView('preview')}>Preview</button>
         </div>
-
-        <Input
-          label="Target Job Role"
-          value={targetRole}
-          onChange={handleRoleChange}
-        />
-
-        {/* Template Selector Grid */}
-        <div className="space-y-2.5">
-          <label className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-            Template Design
-          </label>
-          <div className="grid grid-cols-2 gap-2.5">
-            {templatesList.map((tmpl) => (
-              <button
-                key={tmpl.id}
-                type="button"
-                onClick={() => setSelectedTemplate(tmpl.id)}
-                className={`p-3 rounded-xl text-xs font-bold transition-all border cursor-pointer active:scale-95 ${
-                  selectedTemplate === tmpl.id
-                    ? 'border-cyan-500/80 bg-cyan-500/10 text-cyan-300 shadow-[0_0_15px_rgba(34,211,238,0.2)]'
-                    : 'border-zinc-800/80 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
-                }`}
-              >
-                {tmpl.label}
-              </button>
+      </header>
+      <div className="builder-controls">
+        <section>
+          <h2>Content</h2>
+          <Input label="Target Job Role" value={targetRole} onChange={handleRoleChange} />
+        </section>
+        <section>
+          <h2>Template</h2>
+          <div className="builder-templates" role="group" aria-label="Resume template">
+            {templatesList.map((template) => (
+              <button key={template.id} type="button" aria-pressed={selectedTemplate === template.id}
+                onClick={() => setSelectedTemplate(template.id)}>{template.label}</button>
             ))}
           </div>
-        </div>
-
-        {/* Theme Color Picker */}
-        <div className="space-y-2.5">
-          <label className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-            Primary Accent
-          </label>
-          <div className="flex gap-3">
-            {['#0f172a', '#0284c7', '#059669', '#7c3aed', '#dc2626'].map((color) => (
-              <button
-                key={color}
-                type="button"
-                onClick={() => setPrimaryColor(color)}
-                className={`w-8 h-8 rounded-full border-2 transition-transform cursor-pointer active:scale-90 ${
-                  primaryColor === color ? 'scale-110 border-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.5)]' : 'border-transparent'
-                }`}
-                style={{ backgroundColor: color }}
-              />
+        </section>
+        <section>
+          <h2>Accent color</h2>
+          <div className="builder-swatches" role="group" aria-label="Accent color">
+            {Object.entries({ Slate: '#0f172a', Blue: '#0284c7', Green: '#059669', Violet: '#7c3aed', Red: '#dc2626' }).map(([label, color]) => (
+              <button key={color} type="button" aria-label={label} title={label} aria-pressed={primaryColor === color}
+                onClick={() => setPrimaryColor(color)} style={{ backgroundColor: color }} />
             ))}
           </div>
-        </div>
-
-        <div className="pt-4 border-t border-zinc-800">
-          <Button
-            variant="primary"
-            size="lg"
-            className="w-full shadow-[0_0_20px_rgba(34,211,238,0.25)] bg-gradient-to-r from-cyan-500 to-emerald-500 text-zinc-950 font-extrabold hover:brightness-110 cursor-pointer active:scale-95"
-            isLoading={isExporting}
-            onClick={handleExportPdf}
-          >
-            📥 Download Vector PDF
-          </Button>
-        </div>
+        </section>
+        <Button variant="primary" size="lg" className="builder-export" isLoading={isExporting} onClick={handleExportPdf}>
+          <Download size={17} aria-hidden /> Download PDF
+        </Button>
       </div>
-
-      {/* Right Canvas / Print Preview Area */}
-      <div className="flex-1 p-8 flex items-center justify-center overflow-y-auto bg-zinc-950">
-        <div
-          ref={resumeRef}
-          className="w-full max-w-[210mm] min-h-[297mm] bg-white text-zinc-900 shadow-[0_0_50px_rgba(0,0,0,0.8)] p-10 rounded-xl border border-zinc-800 overflow-hidden"
-        >
+      <div className="builder-preview">
+        <div ref={resumeRef} className="w-full max-w-[210mm] min-h-[297mm] bg-white text-zinc-900 p-10 overflow-hidden">
           {renderResumeContent()}
         </div>
+        <Button variant="primary" size="lg" className="builder-mobile-export" isLoading={isExporting} onClick={handleExportPdf}>
+          <Download size={17} aria-hidden /> Download PDF
+        </Button>
       </div>
-    </div>
+    </section>
   );
 };

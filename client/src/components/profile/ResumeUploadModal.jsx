@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
+import api from '../../services/api';
 import { Badge } from '../ui/Badge';
 
 export const ResumeUploadModal = ({ isOpen, onClose, onParsedSuccess }) => {
@@ -51,24 +52,15 @@ export const ResumeUploadModal = ({ isOpen, onClose, onParsedSuccess }) => {
     setError('');
 
     try {
-      // Mocking parse pipeline delay (Plug in: const formData = new FormData(); formData.append('file', file); await api.post('/parser/resume', formData))
-      setTimeout(() => {
-        const mockResult = {
-          personalInfo: {
-            fullName: 'Alex Vance',
-            email: 'alex.vance@example.com',
-            phone: '+1 (555) 019-2834',
-            linkedin: 'https://linkedin.com/in/alexvance',
-            github: 'https://github.com/alexvance',
-            summary: 'Full-stack engineer with 4+ years building high-throughput REST APIs and web applications.',
-          },
-          extractedSkills: ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Docker', 'AWS'],
-        };
-        setParsedResult(mockResult);
-        setLoading(false);
-      }, 1500);
+      const formData = new FormData();
+      formData.append('file', file);
+      const { data } = await api.post('/parser/resume', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      setParsedResult(data);
     } catch (err) {
       setError(err.message || 'Failed to parse resume.');
+    } finally {
       setLoading(false);
     }
   };

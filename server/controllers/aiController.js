@@ -12,6 +12,9 @@ export const enhanceBullet = async (req, res, next) => {
     const result = await geminiService.enhanceBulletPoint(text, targetRole);
     return successResponse(res, result, 'Bullet point enhanced successfully');
   } catch (err) {
+    if (err.statusCode === 503) {
+      return res.status(503).json({ success: false, message: 'Gemini AI is not configured.' });
+    }
     next(err);
   }
 };

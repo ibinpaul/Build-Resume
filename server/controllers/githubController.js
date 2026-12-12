@@ -1,11 +1,11 @@
-import { fetchGitHubData } from '../services/githubService.js';
+import { fetchGitHubData } from '../utils/githubService.js';
 import { successResponse } from '../utils/response.js';
 
 export const syncGitHub = async (req, res, next) => {
   try {
     const { username } = req.body;
-    if (!username) {
-      return res.status(400).json({ success: false, message: 'GitHub username is required.' });
+    if (typeof username !== 'string' || !/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(username)) {
+      return res.status(400).json({ success: false, message: 'Enter a valid GitHub username.' });
     }
 
     const githubData = await fetchGitHubData(username);

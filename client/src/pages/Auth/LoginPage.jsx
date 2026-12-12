@@ -1,22 +1,21 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { Card } from '../../components/ui/Card';
+import { AuthLayout } from '../../components/layout/AuthLayout';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 
 export const LoginPage = () => {
   const navigate = useNavigate();
+  const { state } = useLocation();
   const { login } = useAuth();
   
   const [formData, setFormData] = useState({ email: '', password: '' });
-  const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [serverError, setServerError] = useState('');
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.id]: e.target.value }));
-    if (errors[e.target.id]) setErrors((prev) => ({ ...prev, [e.target.id]: '' }));
   };
 
   const handleSubmit = async (e) => {
@@ -35,20 +34,11 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-50 dark:bg-zinc-950 p-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="w-12 h-12 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 mx-auto flex items-center justify-center text-xl font-bold mb-3 shadow-lg">
-            B
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">Welcome Back</h1>
-          <p className="text-sm text-zinc-500 mt-1">Sign in to manage your master resume profile</p>
-        </div>
-
-        <Card className="shadow-lg border-zinc-200/80 dark:border-zinc-800">
-          {serverError && (
-            <div className="mb-4 p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-600 dark:text-red-400">
-              {serverError}
+    <AuthLayout title="Welcome Back" description="Sign in to your resume workspace.">
+      {state?.registered && <p className="form-status" role="status">Account created. Sign in to get started.</p>}
+      {serverError && (
+            <div role="alert" className="form-error">
+          {serverError}
             </div>
           )}
 
@@ -57,6 +47,7 @@ export const LoginPage = () => {
               id="email"
               label="Email Address"
               type="email"
+              autoComplete="email"
               placeholder="alex@example.com"
               value={formData.email}
               onChange={handleChange}
@@ -67,6 +58,7 @@ export const LoginPage = () => {
               id="password"
               label="Password"
               type="password"
+              autoComplete="current-password"
               placeholder="••••••••"
               value={formData.password}
               onChange={handleChange}
@@ -84,8 +76,6 @@ export const LoginPage = () => {
               Create one
             </Link>
           </div>
-        </Card>
-      </div>
-    </div>
+    </AuthLayout>
   );
 };
