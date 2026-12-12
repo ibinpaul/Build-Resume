@@ -16,7 +16,7 @@ export const enhanceBulletPoint = async (rawText, targetRole = 'Software Enginee
     
     Guidelines:
     1. Start with a strong action verb (e.g., Architected, Engineered, Streamlined).
-    2. Incorporate quantified metrics or estimated business impact where applicable.
+    2. Preserve facts and metrics supplied in the input. Do not invent numbers or business impact.
     3. Emphasize relevant technical stack and problem-solving.
     4. Return ONLY a JSON object matching this schema:
        { "enhancedBullet": "string", "keyFocus": "string" }

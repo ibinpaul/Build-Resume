@@ -1,3 +1,4 @@
+import pool from '../config/db.js';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -44,7 +45,21 @@ test('server refuses to start without a properly configured JWT secret', () => {
   assert.doesNotMatch(result.stdout, /Backend server listening/);
 });
 
-test('registration, login and authenticated endpoint work; invalid tokens are rejected', async () => {
+test('registration, login and authenticated endpoint work; invalid tokens are rejected', async (t) => {
+  const users = new Map();
+  t.mock.method(pool, 'query', async (sql, params) => {
+    if (sql.includes('INSERT INTO users')) {
+      const [full_name, email, password_hash] = params;
+      const row = { id: 'test-user-id', full_name, email, password_hash };
+      users.set(email, row);
+      return { rows: [row] };
+    }
+    if (sql.includes('WHERE email =')) return { rows: [users.get(params[0])].filter(Boolean) };
+    if (sql.includes('WHERE id =')) {
+      return { rows: [...users.values()].filter(user => user.id === params[0]) };
+    }
+    throw new Error('Unexpected database query');
+  });
   const secret = randomBytes(32).toString('hex');
   process.env.JWT_SECRET = secret;
   const server = app.listen(0, '127.0.0.1');

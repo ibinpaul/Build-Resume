@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: import.meta.env.VITE_API_URL || '/api',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -24,7 +24,10 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
-    const message = error.response?.data?.message || 'An unexpected error occurred.';
+    const payload = error.response?.data;
+    const message = payload?.errors?.[0]?.message
+      || payload?.message
+      || (error.response ? 'The server could not process the request.' : 'Could not reach the server. Try again.');
     
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
